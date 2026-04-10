@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlueRibbon — Handcrafted Luxury Gifts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&family=Noto+Nastaliq+Urdu:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+<style>
+:root {
+  --lavender: #C8B8E8;
+  --lavender-deep: #9B7FD4;
+  --lavender-dark: #6B4FA0;
+  --purple-royal: #4A2D7F;
+  --purple-deep: #2D1754;
+  --pink-rose: #E8B4C8;
+  --pink-blush: #F5D6E0;
+  --pink-hot: #D4607A;
+  --silver: #E8E4F0;
+  --silver-light: #F5F2FA;
+  --gold: #C9A96E;
+  --gold-light: #E8D5A8;
+  --cream: #FAF7F4;
+  --bg-dark: #0D0816;
+  --bg-card: rgba(255,255,255,0.04);
+  --text-primary: #FAF7F4;
+  --text-muted: rgba(250,247,244,0.55);
+  --border-glow: rgba(200,184,232,0.2);
+  --font-serif: 'Cormorant Garamond', serif;
+  --font-sans: 'Jost', sans-serif;
+  --font-urdu: 'Noto Nastaliq Urdu', serif;
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; overflow-x: hidden; }
+body {
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+body.urdu { font-family: var(--font-urdu); direction: rtl; }
+body.urdu .latin { font-family: var(--font-sans); }
+
+/* CUSTOM CURSOR */
+#cursor { position:fixed; width:12px; height:12px; background:var(--lavender); border-radius:50%; pointer-events:none; z-index:9999; mix-blend-mode:screen; transition:transform 0.15s ease, opacity 0.3s; }
+#cursor-ring { position:fixed; width:40px; height:40px; border:1px solid rgba(200,184,232,0.5); border-radius:50%; pointer-events:none; z-index:9998; transition:width 0.3s, height 0.3s, border-color 0.3s; }
+#cursor-trail { position:fixed; pointer-events:none; z-index:9997; }
+.cursor-dot { position:absolute; width:4px; height:4px; background:var(--lavender-deep); border-radius:50%; opacity:0; transform:translate(-50%,-50%); }
+
+/* LOADER */
+#loader {
+  position:fixed; inset:0; background:var(--bg-dark); z-index:9990;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  overflow:hidden;
+}
+.loader-ribbon {
+  width:2px; height:0; background:linear-gradient(to bottom, transparent, var(--lavender-deep), var(--pink-rose), transparent);
+  position:absolute; left:50%; transform:translateX(-50%);
+}
+.loader-brand {
+  font-family:var(--font-serif); font-size:clamp(2.5rem,8vw,6rem); font-weight:300; letter-spacing:0.15em;
+  color:transparent; background:linear-gradient(135deg,var(--lavender),var(--pink-rose),var(--gold-light));
+  -webkit-background-clip:text; background-clip:text; opacity:0;
+  text-align:center; line-height:1.1;
+}
+.loader-tagline { font-size:0.75rem; letter-spacing:0.4em; text-transform:uppercase; color:var(--text-muted); opacity:0; margin-top:1rem; }
+.loader-progress { position:absolute; bottom:10%; left:50%; transform:translateX(-50%); width:200px; }
+.loader-bar { height:1px; background:rgba(200,184,232,0.15); width:100%; }
+.loader-fill { height:100%; background:linear-gradient(90deg,var(--lavender-deep),var(--pink-rose)); width:0%; }
+.loader-percent { font-size:0.65rem; letter-spacing:0.3em; color:var(--text-muted); text-align:center; margin-top:0.5rem; }
+
+/* NAVBAR */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  padding:1.5rem 3rem;
+  display:flex; align-items:center; justify-content:space-between;
+  transition:all 0.5s ease;
+}
+nav.scrolled { background:rgba(13,8,22,0.85); backdrop-filter:blur(20px); padding:1rem 3rem; border-bottom:1px solid var(--border-glow); }
+.nav-logo { font-family:var(--font-serif); font-size:1.6rem; font-weight:300; letter-spacing:0.1em; color:var(--text-primary); text-decoration:none; }
+.nav-logo span { color:var(--lavender); }
+.nav-links { display:flex; gap:2.5rem; align-items:center; list-style:none; }
+.nav-links a { font-size:0.75rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--text-muted); text-decoration:none; transition:color 0.3s; position:relative; }
+.nav-links a::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:1px; background:var(--lavender); transition:width 0.3s; }
+.nav-links a:hover { color:var(--text-primary); }
+.nav-links a:hover::after { width:100%; }
+.lang-toggle {
+  display:flex; gap:0.3rem; align-items:center;
+  background:rgba(200,184,232,0.08); border:1px solid var(--border-glow);
+  border-radius:2rem; padding:0.3rem 0.5rem; cursor:pointer;
+}
+.lang-btn { font-size:0.65rem; letter-spacing:0.1em; padding:0.25rem 0.6rem; border-radius:1.5rem; color:var(--text-muted); transition:all 0.3s; cursor:pointer; background:none; border:none; font-family:inherit; }
+.lang-btn.active { background:var(--lavender-dark); color:var(--text-primary); }
+.urdu-btn { font-family:var(--font-urdu); font-size:0.8rem; }
+.nav-cta { font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; padding:0.6rem 1.5rem; border:1px solid var(--lavender-dark); color:var(--lavender); text-decoration:none; border-radius:2rem; transition:all 0.3s; }
+.nav-cta:hover { background:var(--lavender-dark); color:var(--text-primary); }
+.hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; }
+.hamburger span { width:24px; height:1px; background:var(--text-primary); transition:all 0.3s; }
+
+/* HERO */
+#hero {
+  min-height:100vh; position:relative; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.hero-bg {
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 30%, rgba(107,79,160,0.35) 0%, transparent 65%),
+             radial-gradient(ellipse 60% 40% at 80% 60%, rgba(212,96,122,0.2) 0%, transparent 60%),
+             radial-gradient(ellipse 50% 80% at 10% 80%, rgba(155,127,212,0.15) 0%, transparent 60%),
+             var(--bg-dark);
+}
+.hero-grid {
+  position:absolute; inset:0; opacity:0.06;
+  background-image:linear-gradient(var(--lavender) 1px, transparent 1px), linear-gradient(90deg, var(--lavender) 1px, transparent 1px);
+  background-size:60px 60px;
+}
+.hero-particles { position:absolute; inset:0; pointer-events:none; }
+.particle {
+  position:absolute; border-radius:50%;
+  background:radial-gradient(circle, var(--lavender), transparent);
+  animation:float-particle linear infinite;
+}
+@keyframes float-particle { 0%{transform:translateY(0) translateX(0) scale(1);opacity:0;} 10%{opacity:1;} 90%{opacity:0.5;} 100%{transform:translateY(-100vh) translateX(30px) scale(0.5);opacity:0;} }
+.hero-content { position:relative; z-index:2; text-align:center; padding:2rem; max-width:1100px; }
+.hero-eyebrow { font-size:0.7rem; letter-spacing:0.5em; text-transform:uppercase; color:var(--lavender); opacity:0; margin-bottom:2rem; }
+.hero-title { font-family:var(--font-serif); font-size:clamp(3.5rem,10vw,8.5rem); font-weight:300; line-height:1.0; letter-spacing:-0.01em; color:var(--text-primary); overflow:hidden; }
+.hero-title-line { display:block; overflow:hidden; }
+.hero-title-word { display:inline-block; transform:translateY(110%); }
+.hero-title em { font-style:italic; color:transparent; background:linear-gradient(135deg,var(--lavender),var(--pink-rose)); -webkit-background-clip:text; background-clip:text; }
+.hero-subtitle { font-size:clamp(0.85rem,2vw,1rem); letter-spacing:0.15em; color:var(--text-muted); margin:2rem auto; max-width:600px; line-height:1.8; opacity:0; }
+.hero-ctas { display:flex; gap:1.5rem; justify-content:center; align-items:center; flex-wrap:wrap; opacity:0; margin-top:2.5rem; }
+.btn-primary {
+  padding:1rem 2.5rem; background:linear-gradient(135deg,var(--lavender-dark),var(--purple-royal));
+  color:var(--text-primary); text-decoration:none; font-size:0.75rem; letter-spacing:0.25em;
+  text-transform:uppercase; border-radius:3rem; border:none; cursor:pointer; font-family:var(--font-sans);
+  position:relative; overflow:hidden; transition:transform 0.3s, box-shadow 0.3s;
+  box-shadow:0 0 40px rgba(107,79,160,0.4);
+}
+.btn-primary::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,0.1),transparent); }
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 20px 60px rgba(107,79,160,0.5); }
+.btn-ghost { padding:1rem 2.5rem; border:1px solid rgba(200,184,232,0.4); color:var(--lavender); text-decoration:none; font-size:0.75rem; letter-spacing:0.25em; text-transform:uppercase; border-radius:3rem; transition:all 0.3s; }
+.btn-ghost:hover { background:rgba(200,184,232,0.08); border-color:var(--lavender); }
+.hero-scroll { position:absolute; bottom:2.5rem; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:0.75rem; opacity:0; }
+.hero-scroll-text { font-size:0.6rem; letter-spacing:0.4em; text-transform:uppercase; color:var(--text-muted); }
+.scroll-line { width:1px; height:60px; background:linear-gradient(to bottom, var(--lavender-deep), transparent); animation:scroll-pulse 2s ease-in-out infinite; }
+@keyframes scroll-pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+.hero-orbs { position:absolute; inset:0; pointer-events:none; }
+.orb { position:absolute; border-radius:50%; filter:blur(80px); opacity:0.25; }
+.orb1 { width:500px; height:500px; background:var(--lavender-dark); top:-10%; left:-10%; animation:orb-drift 12s ease-in-out infinite; }
+.orb2 { width:400px; height:400px; background:var(--pink-hot); bottom:-10%; right:-5%; animation:orb-drift 15s ease-in-out infinite reverse; }
+.orb3 { width:300px; height:300px; background:var(--lavender); top:30%; left:60%; animation:orb-drift 10s ease-in-out infinite 3s; }
+@keyframes orb-drift { 0%,100%{transform:translate(0,0) scale(1);} 33%{transform:translate(30px,-20px) scale(1.1);} 66%{transform:translate(-20px,15px) scale(0.95);} }
+
+/* MARQUEE */
+.marquee-section { overflow:hidden; padding:1.5rem 0; border-top:1px solid var(--border-glow); border-bottom:1px solid var(--border-glow); background:rgba(200,184,232,0.02); }
+.marquee-track { display:flex; gap:0; white-space:nowrap; animation:marquee-scroll 25s linear infinite; }
+.marquee-item { display:flex; align-items:center; gap:2rem; padding:0 2rem; font-size:0.65rem; letter-spacing:0.4em; text-transform:uppercase; color:var(--text-muted); }
+.marquee-dot { width:4px; height:4px; background:var(--lavender); border-radius:50%; flex-shrink:0; }
+@keyframes marquee-scroll { 0%{transform:translateX(0);} 100%{transform:translateX(-50%);} }
+
+/* SECTIONS COMMON */
+section { position:relative; overflow:hidden; }
+.section-pad { padding:7rem 3rem; }
+.section-eyebrow { font-size:0.65rem; letter-spacing:0.5em; text-transform:uppercase; color:var(--lavender); margin-bottom:1.5rem; }
+.section-title { font-family:var(--font-serif); font-size:clamp(2.5rem,6vw,4.5rem); font-weight:300; line-height:1.1; }
+.section-title em { font-style:italic; color:var(--lavender); }
+.section-divider { width:60px; height:1px; background:linear-gradient(90deg, var(--lavender-deep), transparent); margin:2rem 0; }
+.max-w { max-width:1300px; margin:0 auto; }
+
+/* STORY / ABOUT */
+#story { background:linear-gradient(180deg, var(--bg-dark) 0%, rgba(74,45,127,0.08) 50%, var(--bg-dark) 100%); }
+.story-grid { display:grid; grid-template-columns:1fr 1fr; gap:6rem; align-items:center; }
+.story-text p { font-size:1.05rem; line-height:1.9; color:rgba(250,247,244,0.75); margin-bottom:1.5rem; }
+.story-stat-row { display:flex; gap:3rem; margin-top:3rem; flex-wrap:wrap; }
+.story-stat { }
+.story-stat-num { font-family:var(--font-serif); font-size:3.5rem; font-weight:300; color:var(--lavender); line-height:1; }
+.story-stat-label { font-size:0.65rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--text-muted); margin-top:0.25rem; }
+.story-visual { position:relative; height:600px; }
+.story-card-stack { position:relative; width:100%; height:100%; }
+.story-img-card {
+  position:absolute; border-radius:1rem; overflow:hidden;
+  border:1px solid var(--border-glow);
+  background:var(--bg-card); backdrop-filter:blur(10px);
+}
+.story-img-card-main { width:75%; height:72%; top:10%; left:10%; }
+.story-img-card-accent { width:50%; height:45%; bottom:3%; right:3%; box-shadow:0 30px 80px rgba(0,0,0,0.5); }
+.card-inner { width:100%; height:100%; position:relative; overflow:hidden; }
+.card-art {
+  width:100%; height:100%;
+  background:radial-gradient(ellipse at 30% 40%, rgba(200,184,232,0.3) 0%, rgba(107,79,160,0.2) 40%, rgba(45,23,84,0.9) 100%);
+  display:flex; align-items:center; justify-content:center; font-size:5rem;
+}
+.card-art-accent { background:radial-gradient(ellipse at 70% 60%, rgba(212,96,122,0.4) 0%, rgba(74,45,127,0.3) 50%, rgba(13,8,22,0.95) 100%); font-size:3rem; }
+.card-label { position:absolute; bottom:1rem; left:1rem; font-size:0.6rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--text-muted); padding:0.4rem 0.8rem; background:rgba(13,8,22,0.6); border-radius:2rem; backdrop-filter:blur(10px); border:1px solid var(--border-glow); }
+.story-float-badge {
+  position:absolute; top:5%; right:5%; background:rgba(13,8,22,0.8); backdrop-filter:blur(20px);
+  border:1px solid var(--border-glow); border-radius:1rem; padding:1.25rem 1.5rem;
+  text-align:center;
+}
+.float-badge-num { font-family:var(--font-serif); font-size:2rem; color:var(--gold); line-height:1; }
+.float-badge-text { font-size:0.6rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--text-muted); }
+
+/* PRODUCTS / GIFTS */
+#gifts { background:var(--bg-dark); }
+.gifts-intro { text-align:center; max-width:700px; margin:0 auto 5rem; }
+.gifts-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:1.5rem; }
+.gift-card {
+  background:rgba(255,255,255,0.03); border:1px solid var(--border-glow);
+  border-radius:1.25rem; overflow:hidden; cursor:none;
+  transition:transform 0.5s cubic-bezier(0.23,1,0.32,1), box-shadow 0.5s, border-color 0.5s;
+  position:relative; group:true;
+}
+.gift-card:hover { transform:translateY(-10px) scale(1.01); border-color:rgba(200,184,232,0.4); box-shadow:0 40px 80px rgba(107,79,160,0.25), 0 0 0 1px rgba(200,184,232,0.1); }
+.gift-card-visual { height:260px; position:relative; overflow:hidden; }
+.gift-card-art { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:4rem; position:relative; transition:transform 0.8s cubic-bezier(0.23,1,0.32,1); }
+.gift-card:hover .gift-card-art { transform:scale(1.07); }
+.gift-card-art::before { content:''; position:absolute; inset:0; background:inherit; opacity:0.5; filter:blur(30px); transform:scale(1.5); z-index:0; }
+.gift-card-art span { position:relative; z-index:1; }
+.gc-1 .gift-card-art { background:radial-gradient(ellipse at 40% 40%, rgba(232,180,200,0.5) 0%, rgba(74,45,127,0.8) 100%); }
+.gc-2 .gift-card-art { background:radial-gradient(ellipse at 60% 40%, rgba(200,184,232,0.5) 0%, rgba(45,23,84,0.8) 100%); }
+.gc-3 .gift-card-art { background:radial-gradient(ellipse at 40% 60%, rgba(201,169,110,0.5) 0%, rgba(107,79,160,0.8) 100%); }
+.gc-4 .gift-card-art { background:radial-gradient(ellipse at 50% 30%, rgba(212,96,122,0.5) 0%, rgba(74,45,127,0.8) 100%); }
+.gc-5 .gift-card-art { background:radial-gradient(ellipse at 60% 60%, rgba(200,184,232,0.5) 0%, rgba(13,8,22,0.8) 100%); }
+.gc-6 .gift-card-art { background:radial-gradient(ellipse at 30% 50%, rgba(232,213,168,0.5) 0%, rgba(45,23,84,0.8) 100%); }
+.gift-card-body { padding:1.5rem; }
+.gift-card-tag { font-size:0.6rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--lavender); margin-bottom:0.75rem; }
+.gift-card-name { font-family:var(--font-serif); font-size:1.4rem; font-weight:400; line-height:1.2; margin-bottom:0.5rem; }
+.gift-card-desc { font-size:0.8rem; color:var(--text-muted); line-height:1.7; }
+.gift-card-hover-cta { position:absolute; bottom:1.5rem; right:1.5rem; width:40px; height:40px; background:var(--lavender-dark); border-radius:50%; display:flex; align-items:center; justify-content:center; opacity:0; transform:translateY(8px); transition:all 0.4s; font-size:1rem; }
+.gift-card:hover .gift-card-hover-cta { opacity:1; transform:translateY(0); }
+
+/* OCCASIONS HORIZONTAL SCROLL */
+#occasions { background:linear-gradient(180deg, var(--bg-dark), rgba(74,45,127,0.05) 50%, var(--bg-dark)); overflow:hidden; }
+.occasions-header { text-align:center; margin-bottom:4rem; }
+.occasions-scroll-outer { overflow:hidden; position:relative; }
+.occasions-scroll-outer::before, .occasions-scroll-outer::after { content:''; position:absolute; top:0; bottom:0; width:15%; z-index:2; pointer-events:none; }
+.occasions-scroll-outer::before { left:0; background:linear-gradient(90deg, var(--bg-dark), transparent); }
+.occasions-scroll-outer::after { right:0; background:linear-gradient(-90deg, var(--bg-dark), transparent); }
+.occasions-track { display:flex; gap:1.5rem; padding:2rem 10%; animation:occ-scroll 30s linear infinite; width:max-content; }
+.occasions-track:hover { animation-play-state:paused; }
+.occasion-card {
+  flex-shrink:0; width:280px; border-radius:1.25rem; overflow:hidden;
+  border:1px solid var(--border-glow); background:rgba(255,255,255,0.03);
+  transition:transform 0.4s, border-color 0.4s;
+}
+.occasion-card:hover { transform:translateY(-8px) scale(1.02); border-color:rgba(200,184,232,0.4); }
+.occasion-visual { height:180px; display:flex; align-items:center; justify-content:center; font-size:3.5rem; }
+.oc-1 .occasion-visual { background:radial-gradient(at 40% 40%, rgba(212,96,122,0.6), rgba(45,23,84,0.9)); }
+.oc-2 .occasion-visual { background:radial-gradient(at 60% 40%, rgba(200,184,232,0.5), rgba(74,45,127,0.9)); }
+.oc-3 .occasion-visual { background:radial-gradient(at 40% 60%, rgba(201,169,110,0.5), rgba(45,23,84,0.9)); }
+.oc-4 .occasion-visual { background:radial-gradient(at 50% 30%, rgba(232,180,200,0.6), rgba(107,79,160,0.9)); }
+.oc-5 .occasion-visual { background:radial-gradient(at 60% 60%, rgba(200,184,232,0.4), rgba(13,8,22,0.95)); }
+.oc-6 .occasion-visual { background:radial-gradient(at 30% 70%, rgba(232,213,168,0.5), rgba(74,45,127,0.9)); }
+.occasion-body { padding:1.25rem; }
+.occasion-name { font-family:var(--font-serif); font-size:1.2rem; font-weight:400; margin-bottom:0.35rem; }
+.occasion-sub { font-size:0.75rem; color:var(--text-muted); letter-spacing:0.05em; }
+@keyframes occ-scroll { 0%{transform:translateX(0);} 100%{transform:translateX(calc(-50%));} }
+
+/* GALLERY */
+#gallery { background:var(--bg-dark); }
+.gallery-header { text-align:center; margin-bottom:4rem; }
+.gallery-grid {
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr;
+  grid-template-rows:300px 300px;
+  gap:1rem;
+}
+.gallery-item { border-radius:1rem; overflow:hidden; position:relative; cursor:none; }
+.gallery-item-inner { width:100%; height:100%; transition:transform 0.8s cubic-bezier(0.23,1,0.32,1); }
+.gallery-item:hover .gallery-item-inner { transform:scale(1.07); }
+.gi-1 { grid-column:1; grid-row:1/3; }
+.gi-2 { grid-column:2; grid-row:1; }
+.gi-3 { grid-column:3; grid-row:1; }
+.gi-4 { grid-column:2/4; grid-row:2; }
+.gallery-art { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:3rem; }
+.ga-1 { background:radial-gradient(ellipse at 40% 30%, rgba(232,180,200,0.5) 0%, rgba(45,23,84,0.95) 100%); }
+.ga-2 { background:radial-gradient(at 60% 40%, rgba(200,184,232,0.5), rgba(13,8,22,0.98)); }
+.ga-3 { background:radial-gradient(at 40% 70%, rgba(201,169,110,0.5), rgba(74,45,127,0.98)); }
+.ga-4 { background:radial-gradient(at 50% 50%, rgba(212,96,122,0.4), rgba(45,23,84,0.95)); }
+.gallery-item-overlay { position:absolute; inset:0; background:linear-gradient(to top, rgba(13,8,22,0.8) 0%, transparent 50%); opacity:0; transition:opacity 0.4s; display:flex; align-items:flex-end; padding:1.5rem; }
+.gallery-item:hover .gallery-item-overlay { opacity:1; }
+.gallery-item-label { font-family:var(--font-serif); font-size:1.1rem; font-weight:300; }
+
+/* TESTIMONIALS */
+#testimonials { background:linear-gradient(180deg, var(--bg-dark), rgba(107,79,160,0.06) 50%, var(--bg-dark)); }
+.testi-header { text-align:center; margin-bottom:4rem; }
+.testi-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:2rem; }
+.testi-card {
+  background:rgba(255,255,255,0.03); border:1px solid var(--border-glow);
+  border-radius:1.25rem; padding:2.5rem; position:relative; overflow:hidden;
+  transition:border-color 0.4s, transform 0.4s;
+}
+.testi-card:hover { border-color:rgba(200,184,232,0.35); transform:translateY(-4px); }
+.testi-card::before { content:'\201C'; position:absolute; top:-0.5rem; left:1.5rem; font-family:var(--font-serif); font-size:8rem; color:rgba(200,184,232,0.06); line-height:1; pointer-events:none; }
+.testi-stars { color:var(--gold); font-size:0.85rem; letter-spacing:0.2em; margin-bottom:1.25rem; }
+.testi-text { font-size:0.9rem; line-height:1.85; color:rgba(250,247,244,0.7); font-style:italic; margin-bottom:1.5rem; }
+.testi-author { display:flex; align-items:center; gap:0.75rem; }
+.testi-avatar { width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg, var(--lavender-dark), var(--purple-royal)); display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:500; border:1px solid var(--border-glow); }
+.testi-name { font-size:0.8rem; font-weight:500; }
+.testi-occasion { font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--lavender); margin-top:0.1rem; }
+
+/* CONTACT / CTA */
+#contact { background:var(--bg-dark); overflow:hidden; }
+.contact-inner { position:relative; border-radius:2rem; overflow:hidden; padding:7rem 4rem; text-align:center; border:1px solid var(--border-glow); }
+.contact-bg { position:absolute; inset:0; background:radial-gradient(ellipse 70% 60% at 50% 50%, rgba(107,79,160,0.2) 0%, rgba(13,8,22,0.95) 100%); }
+.contact-content { position:relative; z-index:2; max-width:700px; margin:0 auto; }
+.contact-title { font-family:var(--font-serif); font-size:clamp(2.5rem,6vw,4.5rem); font-weight:300; line-height:1.15; margin-bottom:1.5rem; }
+.contact-title em { font-style:italic; color:var(--lavender); }
+.contact-sub { font-size:0.9rem; color:var(--text-muted); line-height:1.8; margin-bottom:3rem; }
+.contact-btns { display:flex; gap:1.25rem; justify-content:center; flex-wrap:wrap; }
+.btn-whatsapp { padding:1rem 2.25rem; background:linear-gradient(135deg, #25D366, #128C7E); color:white; text-decoration:none; font-size:0.75rem; letter-spacing:0.2em; text-transform:uppercase; border-radius:3rem; transition:all 0.3s; display:flex; align-items:center; gap:0.6rem; }
+.btn-whatsapp:hover { transform:translateY(-2px); box-shadow:0 20px 50px rgba(37,211,102,0.25); }
+.btn-instagram { padding:1rem 2.25rem; background:linear-gradient(135deg, #E1306C, #833AB4, #FD1D1D); color:white; text-decoration:none; font-size:0.75rem; letter-spacing:0.2em; text-transform:uppercase; border-radius:3rem; transition:all 0.3s; display:flex; align-items:center; gap:0.6rem; }
+.btn-instagram:hover { transform:translateY(-2px); box-shadow:0 20px 50px rgba(225,48,108,0.3); }
+.contact-glow { position:absolute; width:600px; height:600px; border-radius:50%; background:var(--lavender-dark); filter:blur(150px); opacity:0.1; top:50%; left:50%; transform:translate(-50%,-50%); pointer-events:none; }
+
+/* FOOTER */
+footer { border-top:1px solid var(--border-glow); padding:4rem 3rem 3rem; }
+.footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:3rem; max-width:1300px; margin:0 auto 3rem; }
+.footer-brand-logo { font-family:var(--font-serif); font-size:1.8rem; font-weight:300; letter-spacing:0.1em; margin-bottom:1rem; }
+.footer-brand-logo span { color:var(--lavender); }
+.footer-brand-desc { font-size:0.8rem; line-height:1.8; color:var(--text-muted); max-width:280px; }
+.footer-col-title { font-size:0.65rem; letter-spacing:0.4em; text-transform:uppercase; color:var(--lavender); margin-bottom:1.5rem; }
+.footer-links { list-style:none; display:flex; flex-direction:column; gap:0.75rem; }
+.footer-links a { font-size:0.8rem; color:var(--text-muted); text-decoration:none; transition:color 0.3s; }
+.footer-links a:hover { color:var(--text-primary); }
+.footer-bottom { display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-glow); padding-top:2rem; max-width:1300px; margin:0 auto; }
+.footer-copy { font-size:0.7rem; color:var(--text-muted); letter-spacing:0.1em; }
+.footer-social { display:flex; gap:1rem; }
+.social-icon { width:36px; height:36px; border:1px solid var(--border-glow); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.8rem; color:var(--text-muted); text-decoration:none; transition:all 0.3s; }
+.social-icon:hover { border-color:var(--lavender); color:var(--lavender); transform:translateY(-2px); }
+
+/* FLOATING GLOW CURSOR */
+#glow-cursor { position:fixed; pointer-events:none; z-index:9997; width:300px; height:300px; border-radius:50%; background:radial-gradient(circle, rgba(200,184,232,0.08) 0%, transparent 70%); transform:translate(-50%,-50%); transition:opacity 0.3s; }
+
+/* URDU STYLES */
+body.urdu .section-title, body.urdu .hero-title, body.urdu .contact-title, body.urdu .footer-brand-logo, body.urdu .story-stat-num { font-family:var(--font-urdu); }
+body.urdu .section-eyebrow, body.urdu .hero-eyebrow, body.urdu .gift-card-tag, body.urdu .footer-col-title { font-family:var(--font-sans); direction:ltr; }
+body.urdu p, body.urdu .gift-card-desc, body.urdu .testi-text, body.urdu .footer-brand-desc { font-family:var(--font-urdu); font-size:1.05em; line-height:2; }
+body.urdu .hero-subtitle { font-family:var(--font-urdu); font-size:1.1em; }
+body.urdu .nav-links, body.urdu .footer-links { direction:rtl; }
+
+/* RESPONSIVE */
+@media(max-width:1024px) {
+  .story-grid { grid-template-columns:1fr; gap:3rem; }
+  .story-visual { height:400px; }
+  .gifts-grid { grid-template-columns:repeat(2, 1fr); }
+  .footer-grid { grid-template-columns:1fr 1fr; gap:2rem; }
+  .testi-grid { grid-template-columns:1fr 1fr; }
+  .gallery-grid { grid-template-columns:1fr 1fr; grid-template-rows:auto; }
+  .gi-1 { grid-column:1; grid-row:1; }
+  .gi-2 { grid-column:2; grid-row:1; }
+  .gi-3 { grid-column:1; grid-row:2; }
+  .gi-4 { grid-column:2; grid-row:2; }
+}
+@media(max-width:768px) {
+  nav { padding:1rem 1.5rem; }
+  nav.scrolled { padding:0.75rem 1.5rem; }
+  .nav-links { display:none; }
+  .hamburger { display:flex; }
+  .section-pad { padding:5rem 1.5rem; }
+  .gifts-grid { grid-template-columns:1fr; }
+  .testi-grid { grid-template-columns:1fr; }
+  .footer-grid { grid-template-columns:1fr; }
+  .story-stat-row { gap:2rem; }
+  .contact-inner { padding:4rem 2rem; }
+  .gallery-grid { grid-template-columns:1fr; grid-template-rows:auto; }
+  .gi-1,.gi-2,.gi-3,.gi-4 { grid-column:1; grid-row:auto; height:220px; }
+  .hero-ctas { flex-direction:column; align-items:center; }
+  body { cursor:auto; }
+  #cursor, #cursor-ring, #glow-cursor { display:none; }
+}
+@media(max-width:480px) {
+  .hero-title { font-size:3rem; }
+  nav { padding:1rem; }
+}
+
+/* MENU OPEN */
+.nav-mobile-menu { position:fixed; inset:0; background:rgba(13,8,22,0.97); backdrop-filter:blur(20px); z-index:99; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.5rem; opacity:0; pointer-events:none; transition:opacity 0.4s; }
+.nav-mobile-menu.open { opacity:1; pointer-events:all; }
+.nav-mobile-menu a { font-family:var(--font-serif); font-size:2.5rem; font-weight:300; color:var(--text-primary); text-decoration:none; transition:color 0.3s; }
+.nav-mobile-menu a:hover { color:var(--lavender); }
+.mobile-close { position:absolute; top:1.5rem; right:1.5rem; font-size:1.5rem; color:var(--text-muted); background:none; border:none; cursor:pointer; }
+
+/* SCROLL INDICATOR */
+.scroll-progress { position:fixed; top:0; left:0; height:2px; background:linear-gradient(90deg, var(--lavender-deep), var(--pink-rose)); z-index:200; width:0%; transition:width 0.1s linear; }
+
+/* REVEAL ANIMATIONS */
+.reveal { opacity:0; transform:translateY(40px); }
+.reveal-left { opacity:0; transform:translateX(-40px); }
+.reveal-right { opacity:0; transform:translateX(40px); }
+.stagger-child { opacity:0; transform:translateY(30px); }
+</style>
+</head>
+<body>
+
+<!-- SCROLL PROGRESS -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="glow-cursor"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-ribbon" id="loaderRibbon"></div>
+  <div class="loader-brand" id="loaderBrand">BlueRibbon</div>
+  <div class="loader-tagline" id="loaderTagline">Luxury · Handcrafted · Unforgettable</div>
+  <div class="loader-progress">
+    <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+    <div class="loader-percent" id="loaderPercent">0%</div>
+  </div>
+</div>
+
+<!-- MOBILE MENU -->
+<nav class="nav-mobile-menu" id="mobileMenu">
+  <button class="mobile-close" onclick="closeMobileMenu()">✕</button>
+  <a href="#story" onclick="closeMobileMenu()">Our Story</a>
+  <a href="#gifts" onclick="closeMobileMenu()">Collections</a>
+  <a href="#occasions" onclick="closeMobileMenu()">Occasions</a>
+  <a href="#gallery" onclick="closeMobileMenu()">Gallery</a>
+  <a href="#testimonials" onclick="closeMobileMenu()">Stories</a>
+  <a href="#contact" onclick="closeMobileMenu()">Contact</a>
+</nav>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Blue<span>Ribbon</span></a>
+  <ul class="nav-links">
+    <li><a href="#story">Story</a></li>
+    <li><a href="#gifts">Collections</a></li>
+    <li><a href="#occasions">Occasions</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#testimonials">Memories</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:1.5rem;">
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btnEN" onclick="switchLang('en')">EN</button>
+      <button class="lang-btn urdu-btn" id="btnUR" onclick="switchLang('ur')">اردو</button>
+    </div>
+    <a href="#contact" class="nav-cta">Order Now</a>
+    <div class="hamburger" id="hamburger" onclick="openMobileMenu()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+  <div class="hero-particles" id="heroParticles"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow" id="heroEyebrow" data-en="Luxury Handcrafted Gifts · Since 2020" data-ur="لکژری دستکاری تحائف · 2020 سے">Luxury Handcrafted Gifts · Since 2020</p>
+    <h1 class="hero-title">
+      <span class="hero-title-line">
+        <span class="hero-title-word" data-en="Gifts That" data-ur="تحائف جو">Gifts That</span>
+      </span>
+      <span class="hero-title-line">
+        <em class="hero-title-word" data-en="Speak" data-ur="بولتے">Speak</em>&nbsp;<span class="hero-title-word" data-en="from" data-ur="دل سے">from</span>
+      </span>
+      <span class="hero-title-line">
+        <span class="hero-title-word" data-en="the Heart" data-ur="">the Heart</span>
+      </span>
+    </h1>
+    <p class="hero-subtitle" data-en="Handcrafted with love, personalized for you — from luxury hampers and custom bouquets to engraved accessories and Eidi cards that make moments unforgettable." data-ur="محبت سے بنائے گئے، آپ کے لیے ذاتی — لکژری ہیمپرز سے لے کر کسٹم بوکے، خصوصی کارڈز اور لمحات کو ناقابلِ فراموش بنانے والے تحائف تک۔">Handcrafted with love, personalized for you — from luxury hampers and custom bouquets to engraved accessories and Eidi cards that make moments unforgettable.</p>
+    <div class="hero-ctas">
+      <a href="#gifts" class="btn-primary" data-en="Explore Collections" data-ur="کلیکشن دیکھیں">Explore Collections</a>
+      <a href="#story" class="btn-ghost" data-en="Our Story" data-ur="ہماری کہانی">Our Story</a>
+    </div>
+  </div>
+  <div class="hero-scroll" id="heroScroll">
+    <span class="hero-scroll-text" data-en="Scroll to discover" data-ur="دریافت کریں">Scroll to discover</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marqueeTrack">
+    <div class="marquee-item"><div class="marquee-dot"></div><span data-en="Custom Gift Hampers" data-ur="کسٹم گفٹ ہیمپرز">Custom Gift Hampers</span></div>
+    <div class="marquee-item"><div class="marquee-dot"></div><span data-en="Luxury Bouquets" data-ur="لکژری بوکے">Luxury Bouquets</span></div>
+    <div class="marquee-item"><div class="marquee-dot"></div><span data-en="Personalized Phone Cases" data-ur="ذاتی فون کیسز">Personalized Phone Cases</span></div>
+    <div class="marquee-item"><div class="marquee-dot"></div><span data-en="Eidi Cards" data-ur="عیدی کارڈز">Eidi Cards</span></div>
+    <div class="marquee-item"><div class="marquee-dot"></div><span data-en="Custom Accessories" data-ur="کسٹم اکسیسریز">Custom Accessories</span></div>
+    <div class="marquee-item"><div class="marquee-dot"></div><span data-en="Handcrafted with Love" data-ur="محبت سے بنائے گئے">Handcrafted with Love</span></div>
+    <div class="marquee-item"><div class="marquee-dot"></div><span data-en="Custom Gift Hampers" data-ur="کسٹم گفٹ ہیمپرز">Custom Gift Hampers</span></div>
+    <div class="marquee-item"><div class="marquee-dot"></div><span data-en="Luxury Bouquets" data-ur="لکژری بوکے">Luxury Bouquets</span></div>
+    <div class="marquee-item"><div class="marquee-dot"></div><span data-en="Personalized Phone Cases" data-ur="ذاتی فون کیسز">Personalized Phone Cases</span></div>
+    <div class="marquee-item"><div class="marquee-dot"></div><span data-en="Eidi Cards" data-ur="عیدی کارڈز">Eidi Cards</span></div>
+    <div class="marquee-item"><div class="marquee-dot"></div><span data-en="Custom Accessories" data-ur="کسٹم اکسیسریز">Custom Accessories</span></div>
+    <div class="marquee-item"><div class="marquee-dot"></div><span data-en="Handcrafted with Love" data-ur="محبت سے بنائے گئے">Handcrafted with Love</span></div>
+  </div>
+</div>
+
+<!-- STORY / ABOUT -->
+<section id="story" class="section-pad">
+  <div class="max-w">
+    <div class="story-grid">
+      <div class="story-text">
+        <p class="section-eyebrow reveal" data-en="Our Story" data-ur="ہماری کہانی">Our Story</p>
+        <h2 class="section-title reveal" style="margin-bottom:1.5rem;">
+          <span data-en="Born from a" data-ur="ایک">Born from a</span><br>
+          <em data-en="love of giving" data-ur="محبت سے جنم لیا">love of giving</em>
+        </h2>
+        <div class="section-divider reveal"></div>
+        <p class="reveal" data-en="BlueRibbon was born from a simple belief: every gift should carry a heartbeat. We started as a small studio with an obsession for handmade beauty and grew into a luxury gifting brand that has touched thousands of hearts across Pakistan and beyond." data-ur="بلیو ربن ایک سادہ یقین سے پیدا ہوا: ہر تحفے میں دل کی دھڑکن ہونی چاہیے۔ ہم نے ایک چھوٹے اسٹوڈیو کے طور پر شروع کیا اور پاکستان اور اس سے باہر ہزاروں دلوں کو چھونے والے لکژری گفٹنگ برانڈ بن گئے۔">BlueRibbon was born from a simple belief: every gift should carry a heartbeat. We started as a small studio with an obsession for handmade beauty and grew into a luxury gifting brand that has touched thousands of hearts across Pakistan and beyond.</p>
+        <p class="reveal" data-en="From delicate bouquets woven with seasonal blooms to bespoke gift hampers curated for every milestone — we pour the same love into each creation, treating it as a canvas for your deepest emotions." data-ur="موسمی پھولوں سے بنے نازک بوکے سے لے کر ہر سنگ میل کے لیے منتخب گفٹ ہیمپرز تک — ہم ہر تخلیق میں اتنی ہی محبت ڈالتے ہیں، اسے آپ کے گہرے جذبات کے اظہار کا ذریعہ مانتے ہیں۔">From delicate bouquets woven with seasonal blooms to bespoke gift hampers curated for every milestone — we pour the same love into each creation, treating it as a canvas for your deepest emotions.</p>
+        <div class="story-stat-row">
+          <div class="story-stat reveal">
+            <div class="story-stat-num">3K+</div>
+            <div class="story-stat-label" data-en="Happy Customers" data-ur="خوش گراہک">Happy Customers</div>
+          </div>
+          <div class="story-stat reveal">
+            <div class="story-stat-num">50+</div>
+            <div class="story-stat-label" data-en="Unique Designs" data-ur="منفرد ڈیزائن">Unique Designs</div>
+          </div>
+          <div class="story-stat reveal">
+            <div class="story-stat-num">100%</div>
+            <div class="story-stat-label" data-en="Handcrafted" data-ur="دستکاری">Handcrafted</div>
+          </div>
+        </div>
+      </div>
+      <div class="story-visual reveal-right">
+        <div class="story-card-stack">
+          <div class="story-img-card story-img-card-main">
+            <div class="card-inner">
+              <div class="card-art">🎁</div>
+              <div class="card-label" data-en="Handcrafted Hamper" data-ur="دستکاری ہیمپر">Handcrafted Hamper</div>
+            </div>
+          </div>
+          <div class="story-img-card story-img-card-accent">
+            <div class="card-inner">
+              <div class="card-art card-art-accent">💐</div>
+              <div class="card-label" data-en="Luxury Bouquet" data-ur="لکژری بوکے">Luxury Bouquet</div>
+            </div>
+          </div>
+          <div class="story-float-badge">
+            <div class="float-badge-num">★ 4.9</div>
+            <div class="float-badge-text" data-en="Rating" data-ur="ریٹنگ">Rating</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GIFTS -->
+<section id="gifts" class="section-pad">
+  <div class="max-w">
+    <div class="gifts-intro">
+      <p class="section-eyebrow reveal" data-en="Handcrafted Collections" data-ur="دستکاری کلیکشن">Handcrafted Collections</p>
+      <h2 class="section-title reveal" data-en="Every creation tells a story" data-ur="ہر تخلیق ایک کہانی سناتی ہے">Every creation <em>tells a story</em></h2>
+      <p class="reveal" style="margin-top:1rem;color:var(--text-muted);font-size:0.9rem;line-height:1.8;" data-en="Explore our curated range of luxury gifts, each made by hand with premium materials and wrapped in our signature blue ribbon." data-ur="ہمارے منتخب لکژری تحائف دریافت کریں، ہر ایک بہترین مواد سے ہاتھ سے بنایا گیا اور ہمارے خاص نیلے ربن میں لپٹا ہوا۔">Explore our curated range of luxury gifts, each made by hand with premium materials and wrapped in our signature blue ribbon.</p>
+    </div>
+    <div class="gifts-grid">
+      <div class="gift-card gc-1 stagger-child">
+        <div class="gift-card-visual"><div class="gift-card-art"><span>💐</span></div></div>
+        <div class="gift-card-body">
+          <div class="gift-card-tag" data-en="Floral" data-ur="پھول">Floral</div>
+          <div class="gift-card-name" data-en="Luxury Bouquets" data-ur="لکژری بوکے">Luxury Bouquets</div>
+          <div class="gift-card-desc" data-en="Hand-arranged seasonal blooms in premium packaging that transforms gifting into an experience." data-ur="پریمیم پیکیجنگ میں ہاتھ سے ترتیب دیے گئے موسمی پھول۔">Hand-arranged seasonal blooms in premium packaging that transforms gifting into an experience.</div>
+        </div>
+        <div class="gift-card-hover-cta">→</div>
+      </div>
+      <div class="gift-card gc-2 stagger-child">
+        <div class="gift-card-visual"><div class="gift-card-art"><span>🎀</span></div></div>
+        <div class="gift-card-body">
+          <div class="gift-card-tag" data-en="Premium" data-ur="پریمیم">Premium</div>
+          <div class="gift-card-name" data-en="Gift Hampers" data-ur="گفٹ ہیمپرز">Gift Hampers</div>
+          <div class="gift-card-desc" data-en="Bespoke hampers curated with premium goodies, chocolates, candles, and surprises inside." data-ur="پریمیم اشیاء، چاکلیٹ، شمعیں اور حیرتوں سے بھرے کسٹم ہیمپرز۔">Bespoke hampers curated with premium goodies, chocolates, candles, and surprises inside.</div>
+        </div>
+        <div class="gift-card-hover-cta">→</div>
+      </div>
+      <div class="gift-card gc-3 stagger-child">
+        <div class="gift-card-visual"><div class="gift-card-art"><span>📱</span></div></div>
+        <div class="gift-card-body">
+          <div class="gift-card-tag" data-en="Personalized" data-ur="ذاتی">Personalized</div>
+          <div class="gift-card-name" data-en="Custom Phone Cases" data-ur="کسٹم فون کیسز">Custom Phone Cases</div>
+          <div class="gift-card-desc" data-en="Premium cases with your photos, names, or artwork — a daily reminder of love they'll carry everywhere." data-ur="آپ کی تصاویر، نام یا آرٹ ورک کے ساتھ پریمیم کیسز — روزانہ کی یاد دہانی۔">Premium cases with your photos, names, or artwork — a daily reminder of love they'll carry everywhere.</div>
+        </div>
+        <div class="gift-card-hover-cta">→</div>
+      </div>
+      <div class="gift-card gc-4 stagger-child">
+        <div class="gift-card-visual"><div class="gift-card-art"><span>✉️</span></div></div>
+        <div class="gift-card-body">
+          <div class="gift-card-tag" data-en="Seasonal" data-ur="موسمی">Seasonal</div>
+          <div class="gift-card-name" data-en="Eidi Cards" data-ur="عیدی کارڈز">Eidi Cards</div>
+          <div class="gift-card-desc" data-en="Beautifully crafted Eidi envelopes and cards with gold foiling, personalized messages, and festive designs." data-ur="سونے کی نقاشی، ذاتی پیغامات اور عید کے ڈیزائن کے ساتھ خوبصورت عیدی لفافے اور کارڈز۔">Beautifully crafted Eidi envelopes and cards with gold foiling, personalized messages, and festive designs.</div>
+        </div>
+        <div class="gift-card-hover-cta">→</div>
+      </div>
+      <div class="gift-card gc-5 stagger-child">
+        <div class="gift-card-visual"><div class="gift-card-art"><span>🧸</span></div></div>
+        <div class="gift-card-body">
+          <div class="gift-card-tag" data-en="Bespoke" data-ur="خصوصی">Bespoke</div>
+          <div class="gift-card-name" data-en="Custom Accessories" data-ur="کسٹم اکسیسریز">Custom Accessories</div>
+          <div class="gift-card-desc" data-en="Personalized keyrings, mugs, cushions and accessories designed around your memories and milestones." data-ur="آپ کی یادوں اور سنگ میلوں کے گرد ڈیزائن کردہ ذاتی اکسیسریز۔">Personalized keyrings, mugs, cushions and accessories designed around your memories and milestones.</div>
+        </div>
+        <div class="gift-card-hover-cta">→</div>
+      </div>
+      <div class="gift-card gc-6 stagger-child">
+        <div class="gift-card-visual"><div class="gift-card-art"><span>🎂</span></div></div>
+        <div class="gift-card-body">
+          <div class="gift-card-tag" data-en="Celebration" data-ur="جشن">Celebration</div>
+          <div class="gift-card-name" data-en="Occasion Sets" data-ur="موقع سیٹ">Occasion Sets</div>
+          <div class="gift-card-desc" data-en="Complete celebration sets for birthdays, anniversaries, graduations and life's most cherished moments." data-ur="سالگرہ، سالگرہ، گریجویشن اور زندگی کے خاص لمحوں کے لیے مکمل جشن کے سیٹ۔">Complete celebration sets for birthdays, anniversaries, graduations and life's most cherished moments.</div>
+        </div>
+        <div class="gift-card-hover-cta">→</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OCCASIONS -->
+<section id="occasions" class="section-pad">
+  <div class="occasions-header max-w">
+    <p class="section-eyebrow reveal" data-en="Gift by Occasion" data-ur="موقع کے مطابق تحفہ">Gift by Occasion</p>
+    <h2 class="section-title reveal" data-en="Every moment deserves <em>a gift</em>" data-ur="ہر لمحہ ایک تحفے کا مستحق">Every moment deserves <em>a gift</em></h2>
+  </div>
+  <div class="occasions-scroll-outer" style="margin-top:3rem;">
+    <div class="occasions-track" id="occasionsTrack">
+      <div class="occasion-card oc-1 stagger-child">
+        <div class="occasion-visual">💍</div>
+        <div class="occasion-body">
+          <div class="occasion-name" data-en="Weddings" data-ur="شادی">Weddings</div>
+          <div class="occasion-sub" data-en="Bridal & mehndi gifts" data-ur="برائیڈل اور مہندی تحائف">Bridal & mehndi gifts</div>
+        </div>
+      </div>
+      <div class="occasion-card oc-2 stagger-child">
+        <div class="occasion-visual">🌙</div>
+        <div class="occasion-body">
+          <div class="occasion-name" data-en="Eid" data-ur="عید">Eid</div>
+          <div class="occasion-sub" data-en="Eidi cards & hampers" data-ur="عیدی کارڈز اور ہیمپرز">Eidi cards & hampers</div>
+        </div>
+      </div>
+      <div class="occasion-card oc-3 stagger-child">
+        <div class="occasion-visual">🎂</div>
+        <div class="occasion-body">
+          <div class="occasion-name" data-en="Birthdays" data-ur="سالگرہ">Birthdays</div>
+          <div class="occasion-sub" data-en="Custom celebration gifts" data-ur="کسٹم جشن تحائف">Custom celebration gifts</div>
+        </div>
+      </div>
+      <div class="occasion-card oc-4 stagger-child">
+        <div class="occasion-visual">💝</div>
+        <div class="occasion-body">
+          <div class="occasion-name" data-en="Valentine's" data-ur="ویلنٹائن">Valentine's</div>
+          <div class="occasion-sub" data-en="Romantic hampers & blooms" data-ur="رومانٹک ہیمپرز اور پھول">Romantic hampers & blooms</div>
+        </div>
+      </div>
+      <div class="occasion-card oc-5 stagger-child">
+        <div class="occasion-visual">🎓</div>
+        <div class="occasion-body">
+          <div class="occasion-name" data-en="Graduation" data-ur="گریجویشن">Graduation</div>
+          <div class="occasion-sub" data-en="Achievement gifts" data-ur="کامیابی تحائف">Achievement gifts</div>
+        </div>
+      </div>
+      <div class="occasion-card oc-6 stagger-child">
+        <div class="occasion-visual">🌸</div>
+        <div class="occasion-body">
+          <div class="occasion-name" data-en="Mother's Day" data-ur="ماں کا دن">Mother's Day</div>
+          <div class="occasion-sub" data-en="Floral & spa sets" data-ur="فلورل اور سپا سیٹ">Floral & spa sets</div>
+        </div>
+      </div>
+      <!-- Duplicate for seamless loop -->
+      <div class="occasion-card oc-1">
+        <div class="occasion-visual">💍</div>
+        <div class="occasion-body">
+          <div class="occasion-name" data-en="Weddings" data-ur="شادی">Weddings</div>
+          <div class="occasion-sub" data-en="Bridal & mehndi gifts" data-ur="برائیڈل اور مہندی تحائف">Bridal & mehndi gifts</div>
+        </div>
+      </div>
+      <div class="occasion-card oc-2">
+        <div class="occasion-visual">🌙</div>
+        <div class="occasion-body">
+          <div class="occasion-name" data-en="Eid" data-ur="عید">Eid</div>
+          <div class="occasion-sub" data-en="Eidi cards & hampers" data-ur="عیدی کارڈز اور ہیمپرز">Eidi cards & hampers</div>
+        </div>
+      </div>
+      <div class="occasion-card oc-3">
+        <div class="occasion-visual">🎂</div>
+        <div class="occasion-body">
+          <div class="occasion-name" data-en="Birthdays" data-ur="سالگرہ">Birthdays</div>
+          <div class="occasion-sub" data-en="Custom celebration gifts" data-ur="کسٹم جشن تحائف">Custom celebration gifts</div>
+        </div>
+      </div>
+      <div class="occasion-card oc-4">
+        <div class="occasion-visual">💝</div>
+        <div class="occasion-body">
+          <div class="occasion-name" data-en="Valentine's" data-ur="ویلنٹائن">Valentine's</div>
+          <div class="occasion-sub" data-en="Romantic hampers & blooms" data-ur="رومانٹک ہیمپرز اور پھول">Romantic hampers & blooms</div>
+        </div>
+      </div>
+      <div class="occasion-card oc-5">
+        <div class="occasion-visual">🎓</div>
+        <div class="occasion-body">
+          <div class="occasion-name" data-en="Graduation" data-ur="گریجویشن">Graduation</div>
+          <div class="occasion-sub" data-en="Achievement gifts" data-ur="کامیابی تحائف">Achievement gifts</div>
+        </div>
+      </div>
+      <div class="occasion-card oc-6">
+        <div class="occasion-visual">🌸</div>
+        <div class="occasion-body">
+          <div class="occasion-name" data-en="Mother's Day" data-ur="ماں کا دن">Mother's Day</div>
+          <div class="occasion-sub" data-en="Floral & spa sets" data-ur="فلورل اور سپا سیٹ">Floral & spa sets</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" class="section-pad">
+  <div class="max-w">
+    <div class="gallery-header">
+      <p class="section-eyebrow reveal" data-en="Visual Showcase" data-ur="بصری شوکیس">Visual Showcase</p>
+      <h2 class="section-title reveal" data-en="A gallery of <em>beautiful moments</em>" data-ur="خوبصورت لمحوں کی گیلری">A gallery of <em>beautiful moments</em></h2>
+    </div>
+    <div class="gallery-grid">
+      <div class="gallery-item gi-1">
+        <div class="gallery-item-inner">
+          <div class="gallery-art ga-1">🎁<br>💜</div>
+        </div>
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-label" data-en="Luxury Gift Curation" data-ur="لکژری گفٹ کیوریشن">Luxury Gift Curation</span>
+        </div>
+      </div>
+      <div class="gallery-item gi-2">
+        <div class="gallery-item-inner">
+          <div class="gallery-art ga-2">💐</div>
+        </div>
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-label" data-en="Bridal Bouquet" data-ur="برائیڈل بوکے">Bridal Bouquet</span>
+        </div>
+      </div>
+      <div class="gallery-item gi-3">
+        <div class="gallery-item-inner">
+          <div class="gallery-art ga-3">✉️</div>
+        </div>
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-label" data-en="Eidi Collection" data-ur="عیدی کلیکشن">Eidi Collection</span>
+        </div>
+      </div>
+      <div class="gallery-item gi-4">
+        <div class="gallery-item-inner">
+          <div class="gallery-art ga-4" style="font-size:2rem;gap:1rem;display:flex;align-items:center;justify-content:center;">🎀 &nbsp;💝&nbsp; 🌸&nbsp; 🎂&nbsp; 📱&nbsp; 💍</div>
+        </div>
+        <div class="gallery-item-overlay">
+          <span class="gallery-item-label" data-en="Our Complete Collection" data-ur="ہمارا مکمل کلیکشن">Our Complete Collection</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials" class="section-pad">
+  <div class="max-w">
+    <div class="testi-header">
+      <p class="section-eyebrow reveal" data-en="Customer Memories" data-ur="گراہکوں کی یادیں">Customer Memories</p>
+      <h2 class="section-title reveal" data-en="Stories that <em>move us</em>" data-ur="وہ کہانیاں جو ہمیں متاثر کرتی ہیں">Stories that <em>move us</em></h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card stagger-child">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text" data-en="\"The bouquet I ordered for my sister's wedding was absolutely breathtaking. Everyone at the venue was asking where it came from. BlueRibbon turned a gift into a memory.\"" data-ur="\"میری بہن کی شادی کے لیے جو بوکے منگوایا وہ واقعی لاجواب تھا۔ وہاں موجود ہر شخص پوچھ رہا تھا کہ یہ کہاں سے آیا ہے۔ بلیو ربن نے ایک تحفے کو یاد میں بدل دیا۔\"">"The bouquet I ordered for my sister's wedding was absolutely breathtaking. Everyone at the venue was asking where it came from. BlueRibbon turned a gift into a memory."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">SA</div>
+          <div><div class="testi-name">Sara A.</div><div class="testi-occasion" data-en="Wedding Gift" data-ur="شادی کا تحفہ">Wedding Gift</div></div>
+        </div>
+      </div>
+      <div class="testi-card stagger-child">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text" data-en="\"Their Eidi cards are unlike anything I've ever seen — gold foil, elegant calligraphy, and such personal touches. My family was so moved. We'll order every year from now.\"" data-ur="\"ان کے عیدی کارڈز بے مثال ہیں — سونے کی نقاشی، خوبصورت خطاطی۔ میرے خاندان نے بہت تعریف کی۔ ہم اب ہر سال آرڈر کریں گے۔\"">"Their Eidi cards are unlike anything I've ever seen — gold foil, elegant calligraphy, and such personal touches. My family was so moved. We'll order every year from now."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">FH</div>
+          <div><div class="testi-name">Fatima H.</div><div class="testi-occasion" data-en="Eidi Cards" data-ur="عیدی کارڈز">Eidi Cards</div></div>
+        </div>
+      </div>
+      <div class="testi-card stagger-child">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text" data-en="\"I surprised my wife with a custom phone case and gift hamper for our anniversary. She cried happy tears. The packaging was so luxurious, it felt like unwrapping a dream.\"" data-ur="\"میں نے اپنی سالگرہ پر بیوی کو کسٹم فون کیس اور گفٹ ہیمپر سے حیران کیا۔ وہ خوشی سے رو پڑی۔ پیکیجنگ اتنی لکژری تھی کہ خواب جیسا لگا۔\"">"I surprised my wife with a custom phone case and gift hamper for our anniversary. She cried happy tears. The packaging was so luxurious, it felt like unwrapping a dream."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">AK</div>
+          <div><div class="testi-name">Ahmed K.</div><div class="testi-occasion" data-en="Anniversary" data-ur="سالگرہ">Anniversary</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT CTA -->
+<section id="contact" class="section-pad">
+  <div class="max-w">
+    <div class="contact-inner">
+      <div class="contact-glow"></div>
+      <div class="contact-bg"></div>
+      <div class="contact-content">
+        <p class="section-eyebrow reveal" data-en="Order Your Gift" data-ur="اپنا تحفہ آرڈر کریں">Order Your Gift</p>
+        <h2 class="contact-title reveal">
+          <span data-en="Ready to make" data-ur="کسی کو">Ready to make</span><br>
+          <em data-en="someone smile?" data-ur="خوش کرنے کے لیے تیار؟">someone smile?</em>
+        </h2>
+        <p class="contact-sub reveal" data-en="Reach out on WhatsApp or Instagram to start your custom order. We'll guide you through every step — from design to delivery — with love and attention to detail." data-ur="اپنا کسٹم آرڈر شروع کرنے کے لیے واٹس ایپ یا انسٹاگرام پر رابطہ کریں۔ ہم ڈیزائن سے ڈیلیوری تک ہر قدم میں آپ کی رہنمائی کریں گے۔">Reach out on WhatsApp or Instagram to start your custom order. We'll guide you through every step — from design to delivery — with love and attention to detail.</p>
+        <div class="contact-btns reveal">
+          <a href="https://wa.me/923001234567" class="btn-whatsapp" target="_blank">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+            <span data-en="Chat on WhatsApp" data-ur="واٹس ایپ پر بات کریں">Chat on WhatsApp</span>
+          </a>
+          <a href="https://instagram.com/blueribbongifts" class="btn-instagram" target="_blank">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+            <span data-en="Follow on Instagram" data-ur="انسٹاگرام پر فالو کریں">Follow on Instagram</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand-logo">Blue<span>Ribbon</span></div>
+      <p class="footer-brand-desc" data-en="Where every gift is a love letter. Handcrafted luxury gifts for life's most precious moments — made in Pakistan with heart." data-ur="جہاں ہر تحفہ محبت نامہ ہو۔ زندگی کے خاص لمحوں کے لیے دستکاری لکژری تحائف — پاکستان میں دل سے بنائے گئے۔">Where every gift is a love letter. Handcrafted luxury gifts for life's most precious moments — made in Pakistan with heart.</p>
+    </div>
+    <div>
+      <div class="footer-col-title" data-en="Collections" data-ur="کلیکشن">Collections</div>
+      <ul class="footer-links">
+        <li><a href="#" data-en="Gift Hampers" data-ur="گفٹ ہیمپرز">Gift Hampers</a></li>
+        <li><a href="#" data-en="Bouquets" data-ur="بوکے">Bouquets</a></li>
+        <li><a href="#" data-en="Phone Cases" data-ur="فون کیسز">Phone Cases</a></li>
+        <li><a href="#" data-en="Eidi Cards" data-ur="عیدی کارڈز">Eidi Cards</a></li>
+        <li><a href="#" data-en="Accessories" data-ur="اکسیسریز">Accessories</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title" data-en="Occasions" data-ur="مواقع">Occasions</div>
+      <ul class="footer-links">
+        <li><a href="#" data-en="Weddings" data-ur="شادی">Weddings</a></li>
+        <li><a href="#" data-en="Eid" data-ur="عید">Eid</a></li>
+        <li><a href="#" data-en="Birthdays" data-ur="سالگرہ">Birthdays</a></li>
+        <li><a href="#" data-en="Valentine's" data-ur="ویلنٹائن">Valentine's</a></li>
+        <li><a href="#" data-en="Mother's Day" data-ur="ماں کا دن">Mother's Day</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title" data-en="Connect" data-ur="رابطہ">Connect</div>
+      <ul class="footer-links">
+        <li><a href="https://wa.me/923001234567" target="_blank" data-en="WhatsApp" data-ur="واٹس ایپ">WhatsApp</a></li>
+        <li><a href="https://instagram.com/blueribbongifts" target="_blank" data-en="Instagram" data-ur="انسٹاگرام">Instagram</a></li>
+        <li><a href="#" data-en="Custom Orders" data-ur="کسٹم آرڈرز">Custom Orders</a></li>
+        <li><a href="#story" data-en="About Us" data-ur="ہمارے بارے میں">About Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy" data-en="© 2025 BlueRibbon. Handcrafted with love in Pakistan." data-ur="© 2025 بلیو ربن۔ پاکستان میں محبت سے بنایا گیا۔">© 2025 BlueRibbon. Handcrafted with love in Pakistan.</div>
+    <div class="footer-social">
+      <a href="https://wa.me/923001234567" class="social-icon" target="_blank" title="WhatsApp">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+      </a>
+      <a href="https://instagram.com/blueribbongifts" class="social-icon" target="_blank" title="Instagram">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ===================== GSAP SETUP =====================
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+// ===================== LOADER =====================
+(function initLoader() {
+  const tl = gsap.timeline();
+  const ribbon = document.getElementById('loaderRibbon');
+  const brand = document.getElementById('loaderBrand');
+  const tagline = document.getElementById('loaderTagline');
+  const fill = document.getElementById('loaderFill');
+  const percent = document.getElementById('loaderPercent');
+  const loader = document.getElementById('loader');
+
+  let p = 0;
+  const counter = setInterval(() => {
+    p = Math.min(p + Math.random() * 12, 100);
+    fill.style.width = p + '%';
+    percent.textContent = Math.floor(p) + '%';
+    if (p >= 100) { clearInterval(counter); }
+  }, 80);
+
+  tl.to(ribbon, { height: '70vh', duration: 0.8, ease: 'power2.out' })
+    .to(brand, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, '-=0.3')
+    .to(tagline, { opacity: 1, duration: 0.5, ease: 'power2.out' }, '-=0.2')
+    .to({}, { duration: 1.2 })
+    .to(loader, {
+      opacity: 0, duration: 0.8, ease: 'power2.inOut',
+      onComplete: () => {
+        loader.style.display = 'none';
+        initHeroAnimations();
+      }
+    });
+})();
+
+// ===================== HERO ANIMATIONS =====================
+function initHeroAnimations() {
+  const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+
+  document.querySelectorAll('.hero-title-word').forEach(w => {
+    tl.to(w, { y: '0%', duration: 1.2 }, '<0.1');
+  });
+  tl.to('#heroEyebrow', { opacity: 1, y: 0, duration: 0.8 }, '<0.3')
+    .to('.hero-subtitle', { opacity: 1, y: 0, duration: 0.8 }, '<0.2')
+    .to('.hero-ctas', { opacity: 1, y: 0, duration: 0.7 }, '<0.2')
+    .to('#heroScroll', { opacity: 1, y: 0, duration: 0.6 }, '<0.3');
+
+  // Hero parallax
+  gsap.to('.hero-orbs', {
+    yPercent: -30,
+    ease: 'none',
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 1 }
+  });
+  gsap.to('.hero-content', {
+    yPercent: 15, opacity: 0.4,
+    ease: 'none',
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 1 }
+  });
+  gsap.to('.hero-grid', {
+    yPercent: -20,
+    ease: 'none',
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 1.5 }
+  });
+}
+
+// ===================== HERO PARTICLES =====================
+(function createParticles() {
+  const container = document.getElementById('heroParticles');
+  if (!container) return;
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 4 + 2;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random() * 100}%;
+      bottom:${Math.random() * 20}%;
+      animation-duration:${8 + Math.random() * 12}s;
+      animation-delay:${Math.random() * 8}s;
+      opacity:${Math.random() * 0.6 + 0.2};
+    `;
+    container.appendChild(p);
+  }
+})();
+
+// ===================== CURSOR =====================
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+const glowCursor = document.getElementById('glow-cursor');
+let cursorX = 0, cursorY = 0;
+
+if (cursor && window.innerWidth > 768) {
+  document.addEventListener('mousemove', (e) => {
+    cursorX = e.clientX; cursorY = e.clientY;
+    gsap.to(cursor, { left: cursorX - 6, top: cursorY - 6, duration: 0.1, ease: 'power2.out' });
+    gsap.to(cursorRing, { left: cursorX - 20, top: cursorY - 20, duration: 0.25, ease: 'power2.out' });
+    gsap.to(glowCursor, { left: cursorX, top: cursorY, duration: 0.5, ease: 'power2.out' });
+  });
+
+  document.querySelectorAll('a, button, .gift-card, .gallery-item, .occasion-card, .testi-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      gsap.to(cursor, { scale: 2, duration: 0.3 });
+      gsap.to(cursorRing, { scale: 1.5, borderColor: 'rgba(200,184,232,0.8)', duration: 0.3 });
+    });
+    el.addEventListener('mouseleave', () => {
+      gsap.to(cursor, { scale: 1, duration: 0.3 });
+      gsap.to(cursorRing, { scale: 1, borderColor: 'rgba(200,184,232,0.5)', duration: 0.3 });
+    });
+  });
+}
+
+// ===================== NAVBAR =====================
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  nav.classList.toggle('scrolled', window.scrollY > 80);
+  // Scroll progress
+  const prog = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+  document.getElementById('scrollProgress').style.width = prog + '%';
+});
+
+function openMobileMenu() { document.getElementById('mobileMenu').classList.add('open'); }
+function closeMobileMenu() { document.getElementById('mobileMenu').classList.remove('open'); }
+
+// ===================== SCROLL ANIMATIONS =====================
+ScrollTrigger.defaults({ toggleActions: 'play none none none' });
+
+// Reveal elements
+gsap.utils.toArray('.reveal').forEach(el => {
+  gsap.fromTo(el,
+    { opacity: 0, y: 50 },
+    { opacity: 1, y: 0, duration: 1, ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 85%' }
+    }
+  );
+});
+gsap.utils.toArray('.reveal-left').forEach(el => {
+  gsap.fromTo(el, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 80%' } });
+});
+gsap.utils.toArray('.reveal-right').forEach(el => {
+  gsap.fromTo(el, { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 80%' } });
+});
+
+// Staggered children
+const staggerGroups = {};
+document.querySelectorAll('.stagger-child').forEach(el => {
+  const parent = el.parentElement;
+  if (!staggerGroups[parent]) staggerGroups[parent] = [];
+  staggerGroups[parent].push(el);
+});
+Object.values(staggerGroups).forEach(group => {
+  gsap.fromTo(group,
+    { opacity: 0, y: 50 },
+    { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.12,
+      scrollTrigger: { trigger: group[0], start: 'top 80%' }
+    }
+  );
+});
+
+// Story section parallax
+gsap.to('.story-img-card-main', {
+  yPercent: -8,
+  ease: 'none',
+  scrollTrigger: { trigger: '#story', start: 'top bottom', end: 'bottom top', scrub: 1.5 }
+});
+gsap.to('.story-img-card-accent', {
+  yPercent: 12,
+  ease: 'none',
+  scrollTrigger: { trigger: '#story', start: 'top bottom', end: 'bottom top', scrub: 2 }
+});
+
+// Counter animation for stats
+document.querySelectorAll('.story-stat-num').forEach(el => {
+  const text = el.textContent;
+  const num = parseFloat(text.replace(/[^0-9.]/g, ''));
+  const suffix = text.replace(/[0-9.]/g, '');
+  if (isNaN(num)) return;
+  gsap.fromTo({ val: 0 }, { val: num },
+    { duration: 2, ease: 'power2.out',
+      onUpdate: function() { el.textContent = Math.round(this.targets()[0].val) + suffix; },
+      scrollTrigger: { trigger: el, start: 'top 85%', once: true }
+    }
+  );
+});
+
+// Gallery items stagger
+gsap.fromTo('.gallery-item',
+  { opacity: 0, scale: 0.9 },
+  { opacity: 1, scale: 1, duration: 0.8, ease: 'power3.out', stagger: 0.1,
+    scrollTrigger: { trigger: '#gallery', start: 'top 75%' }
+  }
+);
+
+// Contact section cinematic entrance
+gsap.fromTo('.contact-inner',
+  { opacity: 0, y: 60, scale: 0.97 },
+  { opacity: 1, y: 0, scale: 1, duration: 1.2, ease: 'power3.out',
+    scrollTrigger: { trigger: '#contact', start: 'top 80%' }
+  }
+);
+
+// ===================== LANGUAGE TOGGLE =====================
+function switchLang(lang) {
+  const body = document.body;
+  const html = document.documentElement;
+  const btnEN = document.getElementById('btnEN');
+  const btnUR = document.getElementById('btnUR');
+
+  if (lang === 'ur') {
+    body.classList.add('urdu');
+    html.setAttribute('dir', 'rtl');
+    html.setAttribute('lang', 'ur');
+    btnUR.classList.add('active');
+    btnEN.classList.remove('active');
+  } else {
+    body.classList.remove('urdu');
+    html.setAttribute('dir', 'ltr');
+    html.setAttribute('lang', 'en');
+    btnEN.classList.add('active');
+    btnUR.classList.remove('active');
+  }
+
+  // Swap text content
+  document.querySelectorAll('[data-' + lang + ']').forEach(el => {
+    const val = el.getAttribute('data-' + lang);
+    if (!val) return;
+    if (el.innerHTML.includes('<em>') || el.innerHTML.includes('<br>') || el.innerHTML.includes('<span')) {
+      // Skip complex elements
+    } else {
+      el.textContent = val;
+    }
+  });
+}
+
+// ===================== SMOOTH ANCHOR SCROLLING =====================
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      gsap.to(window, { duration: 1.2, scrollTo: { y: target, offsetY: 80 }, ease: 'power3.inOut' });
+    }
+  });
+});
+
+// ===================== KINETIC TITLE EFFECT (section titles on scroll) =====================
+document.querySelectorAll('.section-title').forEach(el => {
+  gsap.fromTo(el,
+    { backgroundPositionX: '0%' },
+    { backgroundPositionX: '100%', ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 2 }
+    }
+  );
+});
+
+// ===================== FOOTER ENTRANCE =====================
+gsap.fromTo('footer', { opacity: 0 }, { opacity: 1, duration: 1, scrollTrigger: { trigger: 'footer', start: 'top 95%' } });
+
+// ===================== CARD 3D TILT =====================
+if (window.innerWidth > 768) {
+  document.querySelectorAll('.gift-card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
+      const y = ((e.clientY - rect.top) / rect.height - 0.5) * -10;
+      gsap.to(card, { rotateX: y, rotateY: x, transformPerspective: 1000, duration: 0.3, ease: 'power2.out' });
+    });
+    card.addEventListener('mouseleave', () => {
+      gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.5, ease: 'elastic.out(1,0.5)' });
+    });
+  });
+
+  document.querySelectorAll('.testi-card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width - 0.5) * 6;
+      const y = ((e.clientY - rect.top) / rect.height - 0.5) * -6;
+      gsap.to(card, { rotateX: y, rotateY: x, transformPerspective: 1200, duration: 0.3 });
+    });
+    card.addEventListener('mouseleave', () => {
+      gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.6, ease: 'elastic.out(1,0.5)' });
+    });
+  });
+}
+
+// ===================== SECTION BG KINETIC =====================
+gsap.to('#story', {
+  backgroundPositionY: '30%',
+  ease: 'none',
+  scrollTrigger: { trigger: '#story', start: 'top bottom', end: 'bottom top', scrub: 3 }
+});
+
+</script>
+</body>
+</html>
